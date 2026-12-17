@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Batch Share Demo</title>
+  <!-- Load Inter font for clean utilitarian typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f8fafc] text-[#0f172a] font-sans antialiased selection:bg-[#e0f2fe] selection:text-[#0369a1]">
+
+  <!-- Main Application Shell -->
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Header & 3-Step Strip -->
+    <header class="bg-white border-b border-[#e2e8f0]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#e0f2fe] text-[#0284c7] flex items-center justify-center shrink-0 mt-0.5">
+              <!-- Layers / Stack SVG Icon -->
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 4.5 9-4.5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5l9 4.5 9-4.5" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0f172a]">Status Batch Share Demo</h1>
+              <p class="text-sm text-[#475569] mt-0.5">
+                Bake individual captions onto 1080x1080 images and share them together to WhatsApp Status via the Web Share API.
+              </p>
+            </div>
+          </div>
+
+          <!-- Environment Compatibility Badge -->
+          <div id="env-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium self-start md:self-center bg-[#f8fafc] border-[#e2e8f0] text-[#475569]">
+            <span id="env-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+            <span id="env-text">Checking Web Share support...</span>
+          </div>
+        </div>
+
+        <!-- Brief 3-Step Instruction Strip -->
+        <div class="mt-5 pt-4 border-t border-[#e2e8f0] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm text-[#475569]">
+          <div class="flex items-start gap-2.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2.5">
+            <span class="w-5 h-5 rounded-md bg-[#e0f2fe] text-[#0284c7] font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Edit any caption or swap a photo below - each 1080x1080 slide updates live.</span>
+          </div>
+          <div class="flex items-start gap-2.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2.5">
+            <span class="w-5 h-5 rounded-md bg-[#e0f2fe] text-[#0284c7] font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Tap <strong class="font-semibold text-[#0f172a]">Share Selected to WhatsApp</strong> on your phone.</span>
+          </div>
+          <div class="flex items-start gap-2.5 bg-[#f8fafc] border border-[#e2e8f0] rounded-lg px-3 py-2.5">
+            <span class="w-5 h-5 rounded-md bg-[#e0f2fe] text-[#0284c7] font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Choose <strong class="font-semibold text-[#0f172a]">WhatsApp</strong>, then tap <strong class="font-semibold text-[#0f172a]">My Status</strong> to post all 5 slides at once.</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sticky Action Bar -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e2e8f0]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Selection Controls -->
+        <div class="flex items-center gap-3 text-sm">
+          <span id="selection-count" class="font-semibold text-[#0f172a]">5 of 5 selected</span>
+          <span class="text-[#e2e8f0]">|</span>
+          <button type="button" id="btn-select-all" class="text-[#0284c7] hover:text-[#0369a1] font-medium transition-colors py-1 px-1.5 rounded">
+            Select All
+          </button>
+          <button type="button" id="btn-clear-all" class="text-[#475569] hover:text-[#0f172a] font-medium transition-colors py-1 px-1.5 rounded">
+            Clear
+          </button>
+        </div>
+
+        <!-- Primary & Secondary Batch Actions -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-download-selected"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] text-[#0f172a] text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-initial"
+          >
+            <!-- Download Icon -->
+            <svg class="w-4 h-4 text-[#475569]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            <span id="download-btn-label">Download Selected (5)</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-share-selected"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white text-sm font-semibold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex-1 sm:flex-initial"
+          >
+            <!-- Share Icon -->
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span id="share-btn-label">Share Selected to WhatsApp (5)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Status / Feedback Banner -->
+    <div id="status-banner-container" class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 hidden">
+      <div id="status-banner" role="status" class="flex items-start justify-between gap-3 px-4 py-3 rounded-lg border text-sm">
+        <div class="flex items-start gap-2.5">
+          <span id="status-icon" class="shrink-0 mt-0.5"></span>
+          <div id="status-message" class="leading-relaxed"></div>
+        </div>
+        <button type="button" id="btn-dismiss-status" class="text-current opacity-60 hover:opacity-100 p-1 rounded" aria-label="Dismiss message">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Cards Grid -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+      <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards are dynamically rendered here -->
+      </div>
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="border-t border-[#e2e8f0] bg-white mt-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#475569]">
+        <span>All 5 images are rendered locally at 1080x1080 JPEG and pre-packaged as File objects for zero-delay mobile sharing.</span>
+        <span>Requires HTTPS on mobile Chrome or Safari for multi-file Web Share API.</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    /**
+     * Status Batch Share Demo
+     * Renders 5 distinct 1080x1080 product cards onto offscreen HTML5 canvases,
+     * bakes each item's editable caption directly into the bottom bar, and
+     * pre-generates JPEG File objects so navigator.share({ files }) executes
+     * synchronously within the user click gesture.
+     */
+
+    // =========================================================================
+    // 1. SAMPLE DATA & APPLICATION STATE
+    // =========================================================================
+    const CANVAS_SIZE = 1080;
+
+    const items = [
+      {
+        id: 'solar-inverter',
+        filename: '01-smart-solar-inverter.jpg',
+        badge: 'SOLAR SERIES',
+        title: 'Smart Solar Inverter 5kVA',
+        caption: 'Pure sine wave hybrid inverter with dual MPPT tracking and Wi-Fi monitoring.\nPrice: $640 - 2-year warranty. Message us to order today.',
+        selected: true,
+        theme: {
+          bgTop: '#0f172a',
+          bgBottom: '#1e3a5f',
+          gridColor: 'rgba(148, 163, 184, 0.12)',
+          accent: '#38bdf8',
+          accentSoft: 'rgba(56, 189, 248, 0.18)',
+          badgeBg: 'rgba(56, 189, 248, 0.2)',
+          badgeText: '#e0f2fe'
+        },
+        customImage: null,
+        file: null,
+        previewUrl: null
+      },
+      {
+        id: 'power-meter',
+        filename: '02-wireless-power-meter.jpg',
+        badge: 'ENERGY MONITOR',
+        title: 'Wireless Power Meter Pro',
+        caption: 'Track real-time load, voltage, and daily kWh usage straight from your phone.\nPrice: $85 - Easy DIN-rail install. Reply for bulk pricing.',
+        selected: true,
+        theme: {
+          bgTop: '#1e293b',
+          bgBottom: '#0f172a',
+          gridColor: 'rgba(148, 163, 184, 0.12)',
+          accent: '#60a5fa',
+          accentSoft: 'rgba(96, 165, 250, 0.18)',
+          badgeBg: 'rgba(96, 165, 250, 0.2)',
+          badgeText: '#dbeafe'
+        },
+        customImage: null,
+        file: null,
+        previewUrl: null
+      },
+      {
+        id: 'lifepo4-battery',
+        filename: '03-compact-lifepo4-battery.jpg',
+        badge: 'STORAGE UNIT',
+        title: 'Compact LiFePO4 Battery Pack',
+        caption: '48V 100Ah lithium iron phosphate pack rated for 6,000+ deep cycles.\nPrice: $1,150 - Built-in smart BMS. Same-day dispatch available.',
+        selected: true,
+        theme: {
+          bgTop: '#0f292e',
+          bgBottom: '#134e4a',
+          gridColor: 'rgba(94, 234, 212, 0.12)',
+          accent: '#2dd4bf',
+          accentSoft: 'rgba(45, 212, 191, 0.18)',
+          badgeBg: 'rgba(45, 212, 191, 0.2)',
+          badgeText: '#ccfbf1'
+        },
+        customImage: null,
+        file: null,
+        previewUrl: null
+      },
+      {
+        id: 'surge-protector',
+        filename: '04-smart-surge-protector.jpg',
+        badge: 'GRID PROTECTION',
+        title: 'Smart Surge Protector 63A',
+        caption: 'Automatic over-voltage and under-voltage cutoff with 30-second recovery delay.\nPrice: $42 - Protects ACs, fridges, and inverters. In stock now.',
+        selected: true,
+        theme: {
+          bgTop: '#1c1917',
+          bgBottom: '#292524',
+          gridColor: 'rgba(251, 191, 36, 0.1)',
+          accent: '#f59e0b',
+          accentSoft: 'rgba(245, 158, 11, 0.18)',
+          badgeBg: 'rgba(245, 158, 11, 0.2)',
+          badgeText: '#fef3c7'
+        },
+        customImage: null,
+        file: null,
+        previewUrl: null
+      },
+      {
+        id: 'relay-module',
+        filename: '05-automated-relay-module.jpg',
+        badge: 'AUTOMATION',
+        title: 'Automated Relay Module 4-Ch',
+        caption: 'Schedule heavy loads or switch backup circuits remotely with zero downtime.\nPrice: $58 - Works with 12V/24V DC control. Send a DM to reserve.',
+        selected: true,
+        theme: {
+          bgTop: '#172554',
+          bgBottom: '#1e293b',
+          gridColor: 'rgba(147, 197, 253, 0.12)',
+          accent: '#38bdf8',
+          accentSoft: 'rgba(56, 189, 248, 0.18)',
+          badgeBg: 'rgba(56, 189, 248, 0.2)',
+          badgeText: '#e0f2fe'
+        },
+        customImage: null,
+        file: null,
+        previewUrl: null
+      }
+    ];
+
+    // Offscreen reusable canvas map (one per item)
+    const canvasMap = new Map();
+
+    // =========================================================================
+    // 2. CANVAS DRAWING HELPERS (VECTOR GRAPHICS + BAKED CAPTION BAR)
+    // =========================================================================
+
+    /**
+     * Draw a rounded rectangle path on a CanvasRenderingContext2D.
+     */
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    /**
+     * Wrap multi-line text to fit within maxWidth and return an array of lines.
+     */
+    function wrapTextLines(ctx, text, maxWidth, maxLines) {
+      const paragraphs = (text || '').split(/\r?\n/);
+      const lines = [];
+
+      for (const paragraph of paragraphs) {
+        const words = paragraph.trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) {
+          lines.push('');
+          continue;
+        }
+        let currentLine = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const testLine = currentLine + ' ' + words[i];
+          if (ctx.measureText(testLine).width <= maxWidth) {
+            currentLine = testLine;
+          } else {
+            lines.push(currentLine);
+            currentLine = words[i];
+          }
+        }
+        lines.push(currentLine);
+      }
+
+      if (lines.length > maxLines) {
+        const trimmed = lines.slice(0, maxLines);
+        let last = trimmed[maxLines - 1];
+        while (last.length > 0 && ctx.measureText(last + '...').width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        trimmed[maxLines - 1] = last.trim() + '...';
+        return trimmed;
+      }
+
+      return lines;
+    }
+
+    /**
+     * Draw the default vector-style technical illustration for each item ID.
+     */
+    function drawTechnicalGraphic(ctx, item, index) {
+      const { theme } = item;
+
+      // 1. Background gradient
+      const grad = ctx.createLinearGradient(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+      grad.addColorStop(0, theme.bgTop);
+      grad.addColorStop(1, theme.bgBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+      // 2. Subtle architectural technical grid
+      ctx.strokeStyle = theme.gridColor;
+      ctx.lineWidth = 1.5;
+      const step = 60;
+      for (let x = step; x < CANVAS_SIZE; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, CANVAS_SIZE);
+        ctx.stroke();
+      }
+      for (let y = step; y < CANVAS_SIZE; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(CANVAS_SIZE, y);
+        ctx.stroke();
+      }
+
+      // 3. Soft geometric halo behind the illustration
+      ctx.fillStyle = theme.accentSoft;
+      ctx.beginPath();
+      ctx.arc(CANVAS_SIZE / 2, 410, 230, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Top-left product badge & top-right slide counter
+      ctx.font = '600 24px Inter, system-ui, sans-serif';
+      const badgeText = item.badge;
+      const badgeWidth = ctx.measureText(badgeText).width + 44;
+      roundRectPath(ctx, 56, 56, badgeWidth, 50, 12);
+      ctx.fillStyle = theme.badgeBg;
+      ctx.fill();
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = theme.badgeText;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, 78, 82);
+
+      // Slide index pill
+      const slideLabel = `SLIDE 0${index + 1} / 0${items.length}`;
+      const slideW = ctx.measureText(slideLabel).width + 36;
+      roundRectPath(ctx, CANVAS_SIZE - 56 - slideW, 56, slideW, 50, 12);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(slideLabel, CANVAS_SIZE - 56 - slideW + 18, 82);
+
+      // 5. Distinct vector hardware illustration per product
+      ctx.save();
+      if (item.id === 'solar-inverter') {
+        // Matte navy/sky architectural inverter chassis
+        roundRectPath(ctx, 340, 195, 400, 440, 28);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+
+        // Top heatsink vents
+        ctx.fillStyle = '#334155';
+        for (let i = 0; i < 6; i++) {
+          roundRectPath(ctx, 385 + i * 54, 225, 34, 14, 6);
+          ctx.fill();
+        }
+
+        // Digital LCD screen
+        roundRectPath(ctx, 390, 275, 300, 145, 16);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Sine wave graphic on screen
+        ctx.beginPath();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 5;
+        for (let x = 0; x <= 220; x += 4) {
+          const y = 348 + Math.sin((x / 220) * Math.PI * 4) * 28;
+          if (x === 0) ctx.moveTo(430 + x, y);
+          else ctx.lineTo(430 + x, y);
+        }
+        ctx.stroke();
+
+        // Status LEDs
+        const ledColors = ['#22c55e', '#38bdf8', '#94a3b8'];
+        ledColors.forEach((col, idx) => {
+          ctx.beginPath();
+          ctx.arc(430 + idx * 44, 465, 10, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+        });
+
+        // Bottom terminal block
+        roundRectPath(ctx, 390, 520, 300, 75, 12);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+        for (let i = 0; i < 4; i++) {
+          roundRectPath(ctx, 415 + i * 68, 540, 42, 34, 6);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+        }
+      } else if (item.id === 'power-meter') {
+        // Crisp slate/blue DIN-rail wireless power meter
+        roundRectPath(ctx, 310, 220, 460, 380, 24);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.stroke();
+
+        // Display bezel
+        roundRectPath(ctx, 355, 265, 370, 170, 14);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+
+        // Telemetry readout bars
+        const barHeights = [60, 95, 78, 115, 88, 105, 70];
+        barHeights.forEach((h, i) => {
+          roundRectPath(ctx, 385 + i * 46, 410 - h, 28, h, 5);
+          ctx.fillStyle = i === 3 ? '#60a5fa' : '#1e40af';
+          ctx.fill();
+        });
+
+        // Metric text on screen
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = '700 28px Inter, system-ui, sans-serif';
+        ctx.fillText('230.4 V', 385, 300);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fillText('1.84 kW', 575, 300);
+
+        // Wireless signal arcs
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 6;
+        for (let r = 18; r <= 48; r += 15) {
+          ctx.beginPath();
+          ctx.arc(540, 520, r, Math.PI * 1.25, Math.PI * 1.75);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(540, 528, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#0284c7';
+        ctx.fill();
+      } else if (item.id === 'lifepo4-battery') {
+        // Clean teal/white LiFePO4 battery module
+        roundRectPath(ctx, 270, 240, 540, 340, 24);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+
+        // Top terminals
+        roundRectPath(ctx, 340, 200, 76, 40, 10);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+        roundRectPath(ctx, 664, 200, 76, 40, 10);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+
+        // Front teal accent panel
+        roundRectPath(ctx, 310, 285, 460, 250, 16);
+        ctx.fillStyle = '#0f292e';
+        ctx.fill();
+
+        // 4-cell charge bar indicator
+        for (let i = 0; i < 4; i++) {
+          roundRectPath(ctx, 355 + i * 95, 340, 74, 140, 10);
+          ctx.fillStyle = '#14b8a6';
+          ctx.fill();
+          roundRectPath(ctx, 367 + i * 95, 355, 50, 110, 6);
+          ctx.fillStyle = '#2dd4bf';
+          ctx.fill();
+        }
+      } else if (item.id === 'surge-protector') {
+        // Warm charcoal/amber industrial surge protector
+        roundRectPath(ctx, 365, 205, 350, 420, 22);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.stroke();
+
+        // Dual voltage display windows
+        roundRectPath(ctx, 415, 255, 250, 80, 12);
+        ctx.fillStyle = '#1c1917';
+        ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = '700 44px Inter, system-ui, sans-serif';
+        ctx.fillText('228 V', 475, 298);
+
+        roundRectPath(ctx, 415, 355, 250, 80, 12);
+        ctx.fillStyle = '#1c1917';
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.font = '700 44px Inter, system-ui, sans-serif';
+        ctx.fillText('14.2 A', 472, 398);
+
+        // Shield / Bolt emblem
+        roundRectPath(ctx, 460, 465, 160, 110, 14);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(548, 485);
+        ctx.lineTo(514, 526);
+        ctx.lineTo(540, 526);
+        ctx.lineTo(530, 558);
+        ctx.lineTo(566, 515);
+        ctx.lineTo(540, 515);
+        ctx.closePath();
+        ctx.fillStyle = '#d97706';
+        ctx.fill();
+      } else {
+        // Clean steel/blue 4-channel automated relay PCB module
+        roundRectPath(ctx, 255, 235, 570, 350, 22);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.stroke();
+
+        // Circuit traces
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 4; i++) {
+          const cx = 340 + i * 133;
+          ctx.beginPath();
+          ctx.moveTo(cx, 285);
+          ctx.lineTo(cx, 540);
+          ctx.stroke();
+        }
+
+        // 4 Relay blocks
+        for (let i = 0; i < 4; i++) {
+          const rx = 295 + i * 133;
+          roundRectPath(ctx, rx, 300, 90, 150, 10);
+          ctx.fillStyle = '#0284c7';
+          ctx.fill();
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Channel label
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 22px Inter, system-ui, sans-serif';
+          ctx.fillText(`CH${i + 1}`, rx + 21, 376);
+
+          // Active LED indicator
+          ctx.beginPath();
+          ctx.arc(rx + 45, 495, 11, 0, Math.PI * 2);
+          ctx.fillStyle = i < 3 ? '#22c55e' : '#475569';
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Draw a user-uploaded custom photo with center-cover cropping.
+     */
+    function drawCoverImage(ctx, img, targetW, targetH) {
+      const imgRatio = img.width / img.height;
+      const targetRatio = targetW / targetH;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+
+      if (imgRatio > targetRatio) {
+        sw = img.height * targetRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetRatio;
+        sy = (img.height - sh) / 2;
+      }
+
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+    }
+
+    /**
+     * Draw the baked-in bottom caption bar onto the 1080x1080 canvas.
+     */
+    function drawCaptionBar(ctx, item) {
+      const barHeight = 310;
+      const barY = CANVAS_SIZE - barHeight;
+
+      // Subtle gradient fade above the caption bar for legibility over photos
+      const fadeGrad = ctx.createLinearGradient(0, barY - 60, 0, barY);
+      fadeGrad.addColorStop(0, 'rgba(15, 23, 42, 0)');
+      fadeGrad.addColorStop(1, 'rgba(15, 23, 42, 0.92)');
+      ctx.fillStyle = fadeGrad;
+      ctx.fillRect(0, barY - 60, CANVAS_SIZE, 60);
+
+      // Solid dark translucent caption panel
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      ctx.fillRect(0, barY, CANVAS_SIZE, barHeight);
+
+      // Top accent divider line
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, barY, CANVAS_SIZE, 6);
+
+      // Item Title
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 40px Inter, system-ui, sans-serif';
+      ctx.fillText(item.title, 56, barY + 38, CANVAS_SIZE - 112);
+
+      // Wrapped Multi-line Caption
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '400 32px Inter, system-ui, sans-serif';
+      const lines = wrapTextLines(ctx, item.caption, CANVAS_SIZE - 112, 4);
+      const lineHeight = 46;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, 56, barY + 102 + idx * lineHeight);
+      });
+    }
+
+    /**
+     * Render a single item to its 1080x1080 offscreen canvas, update its preview,
+     * and pre-generate its JPEG File object.
+     */
+    function renderItemCanvas(item, index) {
+      return new Promise((resolve) => {
+        let canvas = canvasMap.get(item.id);
+        if (!canvas) {
+          canvas = document.createElement('canvas');
+          canvas.width = CANVAS_SIZE;
+          canvas.height = CANVAS_SIZE;
+          canvasMap.set(item.id, canvas);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+        if (item.customImage) {
+          drawCoverImage(ctx, item.customImage, CANVAS_SIZE, CANVAS_SIZE);
+        } else {
+          drawTechnicalGraphic(ctx, item, index);
+        }
+
+        drawCaptionBar(ctx, item);
+
+        // Convert to JPEG Blob and pre-generate File object
+        canvas.toBlob((blob) => {
+          if (blob) {
+            item.file = new File([blob], item.filename, {
+              type: 'image/jpeg',
+              lastModified: Date.now()
+            });
+
+            if (item.previewUrl) {
+              URL.revokeObjectURL(item.previewUrl);
+            }
+            item.previewUrl = URL.createObjectURL(blob);
+
+            // Update card preview <img> if already in DOM
+            const imgEl = document.getElementById(`preview-${item.id}`);
+            if (imgEl) {
+              imgEl.src = item.previewUrl;
+            }
+          }
+          resolve(item.file);
+        }, 'image/jpeg', 0.92);
+      });
+    }
+
+    // =========================================================================
+    // 3. FEEDBACK BANNER & CLIPBOARD UTILITIES
+    // =========================================================================
+
+    function showStatus(type, message) {
+      const container = document.getElementById('status-banner-container');
+      const banner = document.getElementById('status-banner');
+      const iconEl = document.getElementById('status-icon');
+      const msgEl = document.getElementById('status-message');
+
+      container.classList.remove('hidden');
+
+      const styles = {
+        success: 'bg-[#f0f9ff] border-[#bae6fd] text-[#0369a1]',
+        warning: 'bg-amber-50 border-amber-200 text-amber-900',
+        error: 'bg-rose-50 border-rose-200 text-rose-900',
+        info: 'bg-white border-[#e2e8f0] text-[#0f172a]'
+      };
+
+      const icons = {
+        success: '<svg class="w-4 h-4 text-[#0284c7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
+        warning: '<svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>',
+        error: '<svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+        info: '<svg class="w-4 h-4 text-[#0284c7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      };
+
+      banner.className = `flex items-start justify-between gap-3 px-4 py-3 rounded-lg border text-sm ${styles[type] || styles.info}`;
+      iconEl.innerHTML = icons[type] || icons.info;
+      msgEl.textContent = message;
+    }
+
+    /**
+     * Copy text to clipboard using execCommand fallback for reliable iframe support.
+     */
+    function copyTextToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    /**
+     * Trigger a browser download for a single File object.
+     */
+    function downloadFile(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // =========================================================================
+    // 4. WEB SHARE API HANDLERS (PRE-GENERATED FILES ONLY)
+    // =========================================================================
+
+    function checkEnvironmentSupport() {
+      const badge = document.getElementById('env-badge');
+      const dot = document.getElementById('env-dot');
+      const text = document.getElementById('env-text');
+
+      const isSecure = window.isSecureContext;
+      const inIframe = window.self !== window.top;
+      const hasShare = typeof navigator.share === 'function';
+      const hasCanShare = typeof navigator.canShare === 'function';
+
+      let canShareFiles = false;
+      if (hasShare && hasCanShare) {
+        try {
+          const testFile = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
+          canShareFiles = navigator.canShare({ files: [testFile] });
+        } catch (e) {
+          canShareFiles = false;
+        }
+      }
+
+      if (canShareFiles && !inIframe) {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium self-start md:self-center bg-[#f0f9ff] border-[#bae6fd] text-[#0369a1]';
+        dot.className = 'w-2 h-2 rounded-full bg-[#0284c7] shrink-0';
+        text.textContent = 'Web Share API ready (multi-file supported)';
+      } else if (inIframe) {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium self-start md:self-center bg-amber-50 border-amber-200 text-amber-800';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        text.textContent = 'Embedded preview - open standalone over HTTPS on mobile to share';
+      } else if (!isSecure) {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium self-start md:self-center bg-amber-50 border-amber-200 text-amber-800';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        text.textContent = 'HTTPS required for Web Share API - use Download fallback';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium self-start md:self-center bg-[#f8fafc] border-[#e2e8f0] text-[#475569]';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+        text.textContent = 'Desktop / unsupported browser - use Download or open on mobile';
+      }
+    }
+
+    /**
+     * Share an array of pre-generated File objects using ONLY { files }.
+     * Omitting text/url ensures WhatsApp accepts all images reliably on Android & iOS.
+     */
+    async function triggerFileShare(files, bonusCopiedCaption = false) {
+      if (!files || files.length === 0) {
+        showStatus('warning', 'Select at least one image before sharing.');
+        return;
+      }
+
+      if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+        showStatus(
+          'warning',
+          'Web Share API for files is not available in this browser. Open this page over HTTPS on mobile Chrome or Safari, or use the Download button to inspect the captioned JPEGs.'
+        );
+        return;
+      }
+
+      let canShare = false;
+      try {
+        canShare = navigator.canShare({ files });
+      } catch (e) {
+        canShare = false;
+      }
+
+      if (!canShare) {
+        showStatus(
+          'warning',
+          'This browser does not permit sharing image files via navigator.share. Open this page standalone over HTTPS on a mobile phone, or click Download Selected.'
+        );
+        return;
+      }
+
+      try {
+        await navigator.share({ files });
+        const suffix = bonusCopiedCaption ? ' Its caption was also copied to your clipboard.' : '';
+        showStatus(
+          'success',
+          `Share sheet completed for ${files.length} ${files.length === 1 ? 'image' : 'images'}. In WhatsApp, select My Status to post.${suffix}`
+        );
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          showStatus('info', 'Share cancelled - you closed the share sheet before sending.');
+        } else if (err && err.name === 'NotAllowedError') {
+          showStatus(
+            'warning',
+            'Sharing was blocked by browser or iframe permissions. Open this page directly over HTTPS on mobile Chrome or Safari to share to WhatsApp.'
+          );
+        } else {
+          showStatus(
+            'error',
+            `Could not open share sheet (${err && err.message ? err.message : 'unknown error'}). Use the Download button as a fallback.`
+          );
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING & EVENT BINDING
+    // =========================================================================
+
+    function updateSelectionSummary() {
+      const selectedItems = items.filter((it) => it.selected);
+      const count = selectedItems.length;
+
+      document.getElementById('selection-count').textContent = `${count} of ${items.length} selected`;
+      document.getElementById('share-btn-label').textContent = `Share Selected to WhatsApp (${count})`;
+      document.getElementById('download-btn-label').textContent = `Download Selected (${count})`;
+
+      document.getElementById('btn-share-selected').disabled = count === 0;
+      document.getElementById('btn-download-selected').disabled = count === 0;
+    }
+
+    function buildCardHTML(item, index) {
+      return `
+        <article class="bg-white border border-[#e2e8f0] rounded-xl overflow-hidden flex flex-col transition-shadow hover:shadow-sm" data-card-id="${item.id}">
+          <!-- Card Header: Selection Checkbox & Title -->
+          <div class="px-4 py-3 border-b border-[#e2e8f0] flex items-center justify-between gap-3">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
+              <input
+                type="checkbox"
+                class="card-checkbox w-4 h-4 rounded border-[#cbd5e1] text-[#0284c7] focus:ring-[#0284c7] cursor-pointer"
+                data-id="${item.id}"
+                ${item.selected ? 'checked' : ''}
+              >
+              <span class="text-sm font-semibold text-[#0f172a] truncate">${index + 1}. ${item.title}</span>
+            </label>
+            <span class="text-[11px] font-medium text-[#475569] bg-[#f8fafc] border border-[#e2e8f0] px-2 py-0.5 rounded shrink-0">
+              1080x1080
+            </span>
+          </div>
+
+          <!-- Rendered Canvas Image Preview -->
+          <div class="relative bg-[#0f172a] aspect-square w-full overflow-hidden">
+            <img
+              id="preview-${item.id}"
+              alt="${item.title} preview"
+              class="w-full h-full object-cover block"
+            >
+          </div>
+
+          <!-- Live Caption Editor & Card Controls -->
+          <div class="p-4 flex flex-col gap-3 flex-1">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="caption-${item.id}" class="text-xs font-medium text-[#475569]">
+                  Baked-in Caption
+                </label>
+                <span class="text-[11px] text-[#475569]">Updates image live</span>
+              </div>
+              <textarea
+                id="caption-${item.id}"
+                data-id="${item.id}"
+                rows="3"
+                class="caption-input w-full rounded-lg border border-[#e2e8f0] bg-[#f8fafc] focus:bg-white px-3 py-2 text-xs sm:text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#0284c7]/30 focus:border-[#0284c7] resize-none transition-colors"
+              >${item.caption}</textarea>
+            </div>
+
+            <!-- Hidden file input for Replace Photo -->
+            <input
+              type="file"
+              accept="image/*"
+              id="file-input-${item.id}"
+              data-id="${item.id}"
+              class="hidden photo-file-input"
+            >
+
+            <!-- Per-card Action Row -->
+            <div class="mt-auto pt-1 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                class="btn-share-single inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#e0f2fe] hover:bg-[#bae6fd] text-[#0369a1] text-xs font-semibold transition-colors flex-1"
+                data-id="${item.id}"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                Share Single
+              </button>
+
+              <button
+                type="button"
+                class="btn-download-single inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] text-[#0f172a] text-xs font-medium transition-colors"
+                data-id="${item.id}"
+                title="Download JPEG"
+              >
+                <svg class="w-3.5 h-3.5 text-[#475569]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                </svg>
+                Download
+              </button>
+
+              <button
+                type="button"
+                class="btn-replace-photo inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] text-[#0f172a] text-xs font-medium transition-colors"
+                data-id="${item.id}"
+              >
+                <svg class="w-3.5 h-3.5 text-[#475569]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                Replace Photo
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function initApp() {
+      const grid = document.getElementById('cards-grid');
+      grid.innerHTML = items.map((item, idx) => buildCardHTML(item, idx)).join('');
+
+      // Render all 5 canvases and pre-generate File objects
+      items.forEach((item, idx) => {
+        renderItemCanvas(item, idx);
+      });
+
+      checkEnvironmentSupport();
+      updateSelectionSummary();
+
+      // Dismiss status banner
+      document.getElementById('btn-dismiss-status').addEventListener('click', () => {
+        document.getElementById('status-banner-container').classList.add('hidden');
+      });
+
+      // Select All / Clear
+      document.getElementById('btn-select-all').addEventListener('click', () => {
+        items.forEach((it) => (it.selected = true));
+        document.querySelectorAll('.card-checkbox').forEach((cb) => (cb.checked = true));
+        updateSelectionSummary();
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        items.forEach((it) => (it.selected = false));
+        document.querySelectorAll('.card-checkbox').forEach((cb) => (cb.checked = false));
+        updateSelectionSummary();
+      });
+
+      // Batch Share Selected
+      document.getElementById('btn-share-selected').addEventListener('click', () => {
+        const files = items
+          .filter((it) => it.selected && it.file)
+          .map((it) => it.file);
+        triggerFileShare(files, false);
+      });
+
+      // Batch Download Selected
+      document.getElementById('btn-download-selected').addEventListener('click', () => {
+        const selectedFiles = items
+          .filter((it) => it.selected && it.file)
+          .map((it) => it.file);
+
+        if (selectedFiles.length === 0) return;
+
+        // Stagger downloads slightly so browsers don't block multiple files
+        selectedFiles.forEach((file, i) => {
+          setTimeout(() => downloadFile(file), i * 180);
+        });
+        showStatus('info', `Downloading ${selectedFiles.length} captioned JPEG ${selectedFiles.length === 1 ? 'file' : 'files'}.`);
+      });
+
+      // Delegated events inside the cards grid
+      grid.addEventListener('change', (e) => {
+        // Checkbox toggle
+        if (e.target.classList.contains('card-checkbox')) {
+          const id = e.target.dataset.id;
+          const item = items.find((it) => it.id === id);
+          if (item) {
+            item.selected = e.target.checked;
+            updateSelectionSummary();
+          }
+        }
+
+        // Local photo upload for Replace Photo
+        if (e.target.classList.contains('photo-file-input')) {
+          const id = e.target.dataset.id;
+          const index = items.findIndex((it) => it.id === id);
+          const file = e.target.files && e.target.files[0];
+          if (index === -1 || !file) return;
+
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            const img = new Image();
+            img.onload = () => {
+              items[index].customImage = img;
+              renderItemCanvas(items[index], index);
+              showStatus('success', `Updated photo for "${items[index].title}" with its baked-in caption bar.`);
+            };
+            img.src = evt.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Live caption editing
+      grid.addEventListener('input', (e) => {
+        if (e.target.classList.contains('caption-input')) {
+          const id = e.target.dataset.id;
+          const index = items.findIndex((it) => it.id === id);
+          if (index !== -1) {
+            items[index].caption = e.target.value;
+            renderItemCanvas(items[index], index);
+          }
+        }
+      });
+
+      // Per-card button clicks
+      grid.addEventListener('click', (e) => {
+        const shareBtn = e.target.closest('.btn-share-single');
+        if (shareBtn) {
+          const item = items.find((it) => it.id === shareBtn.dataset.id);
+          if (item && item.file) {
+            const copied = copyTextToClipboard(`${item.title}\n${item.caption}`);
+            triggerFileShare([item.file], copied);
+          }
+          return;
+        }
+
+        const downloadBtn = e.target.closest('.btn-download-single');
+        if (downloadBtn) {
+          const item = items.find((it) => it.id === downloadBtn.dataset.id);
+          if (item && item.file) {
+            downloadFile(item.file);
+            showStatus('info', `Downloaded ${item.filename}.`);
+          }
+          return;
+        }
+
+        const replaceBtn = e.target.closest('.btn-replace-photo');
+        if (replaceBtn) {
+          const input = document.getElementById(`file-input-${replaceBtn.dataset.id}`);
+          if (input) input.click();
+        }
+      });
+    }
+
+    // Initialize once fonts and DOM are ready
+    window.addEventListener('DOMContentLoaded', () => {
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(initApp);
+      } else {
+        initApp();
+      }
+    });
+  </script>
+</body>
+</html>
